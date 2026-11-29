@@ -623,8 +623,8 @@
     <div data-lang="en">My other project, a Made in Italy selection: <a href="https://theitalianway.it.com" style="display:inline-block;min-height:24px;line-height:24px;">The Italian Way</a></div>
     <div data-lang="it">La tua email per la newsletter è usata solo per inviarti aggiornamenti sui libri, mai ceduta a terzi.</div>
     <div data-lang="en">Your newsletter email is only used to send you book updates, never shared with third parties.</div>
-    <div data-lang="it">Statistiche di visita anonime con Google Analytics, solo con il tuo consenso. <a href="#" onclick="try{localStorage.removeItem('sg-consent')}catch(e){};location.reload();return false;">Cambia scelta cookie</a></div>
-    <div data-lang="en">Anonymous visit statistics via Google Analytics, only with your consent. <a href="#" onclick="try{localStorage.removeItem('sg-consent')}catch(e){};location.reload();return false;">Change cookie choice</a></div>
+    <div data-lang="it">Statistiche di visita anonime con Google Analytics, solo con il tuo consenso. <a href="#" onclick="sgResetConsent();return false;">Cambia scelta cookie</a> &middot; <a href="privacy.html#it">Informativa privacy</a></div>
+    <div data-lang="en">Anonymous visit statistics via Google Analytics, only with your consent. <a href="#" onclick="sgResetConsent();return false;">Change cookie choice</a> &middot; <a href="privacy.html">Privacy policy</a></div>
   </div>
 </footer>
 
@@ -709,8 +709,8 @@ function handleSubscribe(e) {
 
 <div class="cookie-banner" id="cookie-banner" role="dialog" aria-label="Cookie" hidden>
   <div class="cookie-inner">
-    <p data-lang="en">We use Google Analytics (anonymous visit statistics) to understand how many people visit this site and which books they click. It is only switched on if you accept. Nothing is sold or shared for advertising.</p>
-    <p data-lang="it">Usiamo Google Analytics (statistiche anonime di visita) per capire quante persone visitano il sito e su quali libri cliccano. Si attiva solo se accetti. Niente viene venduto o condiviso per pubblicità.</p>
+    <p data-lang="en">We use Google Analytics (anonymous visit statistics) to understand how many people visit this site and which books they click. It is only switched on if you accept. Nothing is sold or shared for advertising. <a href="privacy.html">Privacy policy</a></p>
+    <p data-lang="it">Usiamo Google Analytics (statistiche anonime di visita) per capire quante persone visitano il sito e su quali libri cliccano. Si attiva solo se accetti. Niente viene venduto o condiviso per pubblicità. <a href="privacy.html#it">Informativa privacy</a></p>
     <div class="cookie-actions">
       <button type="button" id="ck-decline"><span data-lang="en">Decline</span><span data-lang="it">Rifiuta</span></button>
       <button type="button" id="ck-accept" class="ck-accept"><span data-lang="en">Accept</span><span data-lang="it">Accetta</span></button>
@@ -749,10 +749,22 @@ function handleSubscribe(e) {
       });
     });
   }
+  /* Cancella i cookie di Google Analytics (_ga, _ga_...) quando il consenso manca o viene ritirato */
+  function clearGA(){
+    document.cookie.split(';').forEach(function(x){
+      var n = x.split('=')[0].trim();
+      if (n.indexOf('_ga') === 0) {
+        ['', '; domain=salgiuliano.com', '; domain=.salgiuliano.com'].forEach(function(d){
+          document.cookie = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + d;
+        });
+      }
+    });
+  }
+  window.sgResetConsent = function(){ try { localStorage.removeItem('sg-consent'); } catch(e){} clearGA(); location.reload(); };
   var c = getC();
-  if (c === 'yes') loadGA(); else if (c !== 'no') banner.hidden = false;
+  if (c === 'yes') loadGA(); else { clearGA(); if (c !== 'no') banner.hidden = false; }
   document.getElementById('ck-accept').onclick = function(){ setC('yes'); banner.hidden = true; loadGA(); };
-  document.getElementById('ck-decline').onclick = function(){ setC('no'); banner.hidden = true; };
+  document.getElementById('ck-decline').onclick = function(){ setC('no'); banner.hidden = true; clearGA(); };
 })();
 </script>
 
